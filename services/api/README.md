@@ -17,7 +17,13 @@ uv run uvicorn app.main:app --reload
 
 - `GET /health` → liveness
 - `GET /v1/health` → readiness
+- `GET /v1/categorias` lista las categorías disponibles para visitantes.
+- `GET /v1/restaurantes` lista establecimientos activos. Admite `q` (nombre o plato) y `categoria` (slug).
+- `presupuesto` limita el listado a restaurantes con al menos un plato disponible de precio menor o igual al tope en COP. Con este filtro, la búsqueda por plato considera los platos que caben en el presupuesto.
+- `GET /v1/restaurantes/{id}` devuelve el detalle con platos disponibles y horarios.
 - Documentación interactiva: `http://localhost:8000/docs` (solo en desarrollo)
+
+El catálogo utiliza `SUPABASE_URL` y la clave pública `SUPABASE_ANON_KEY`. La consulta respeta las políticas RLS para visitantes de Supabase.
 
 ## Calidad
 
