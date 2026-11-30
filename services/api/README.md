@@ -17,8 +17,14 @@ uv run uvicorn app.main:app --reload
 
 - `GET /health` → liveness
 - `GET /v1/health` → readiness
-- `POST /v1/eventos` → registro autenticado de hasta 50 eventos; requiere consentimiento vigente de interacciones
+- `GET /v1/categorias` lista las categorías disponibles para visitantes.
+- `GET /v1/restaurantes` lista establecimientos activos. Admite `q` (nombre o plato) y `categoria` (slug).
+- `presupuesto` limita el listado a restaurantes con al menos un plato disponible de precio menor o igual al tope en COP. Con este filtro, la búsqueda por plato considera los platos que caben en el presupuesto.
+- `GET /v1/restaurantes/{id}` devuelve el detalle con platos disponibles y horarios.
+- `POST /v1/eventos` admite hasta 50 eventos autenticados cuando hay consentimiento vigente de interacciones.
 - Documentación interactiva: `http://localhost:8000/docs` (solo en desarrollo)
+
+El catálogo utiliza `SUPABASE_URL` y la clave pública `SUPABASE_ANON_KEY`. La consulta respeta las políticas RLS para visitantes de Supabase.
 
 ## Calidad
 
@@ -34,7 +40,7 @@ uv run pytest -q
 app/
 ├── main.py          # aplicación FastAPI
 ├── core/config.py   # configuración por entorno
-└── api/v1/          # routers (health, eventos, …)
+└── api/v1/          # routers (health, catálogo, eventos)
 tests/               # pruebas
 ```
 

@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import * as SecureStore from "expo-secure-store";
 
 import { env, envConfigurado } from "./env";
-import type { SupabaseClient } from "@supabase/supabase-js";
 
 const secureStorage = {
   getItem: (key: string) => SecureStore.getItemAsync(key),
@@ -10,21 +10,22 @@ const secureStorage = {
   removeItem: (key: string) => SecureStore.deleteItemAsync(key),
 };
 
-let client: SupabaseClient | undefined;
+let clienteSupabase: SupabaseClient | null = null;
 
 export function getSupabaseClient(): SupabaseClient {
   if (!envConfigurado) {
-    throw new Error("Supabase no está configurado. Revisa las variables EXPO_PUBLIC_*.");
+    throw new Error("Falta configurar las variables públicas de Supabase.");
   }
 
-  client ??= createClient(env.supabaseUrl, env.supabaseAnonKey, {
+  clienteSupabase ??= createClient(env.supabaseUrl, env.supabaseAnonKey, {
     auth: {
       storage: secureStorage,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
+      flowType: "pkce",
     },
   });
 
-  return client;
+  return clienteSupabase;
 }
