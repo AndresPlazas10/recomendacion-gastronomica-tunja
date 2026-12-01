@@ -40,6 +40,17 @@ export function Accion({ href, children }: { href: Href; children: string }) {
   );
 }
 
+export function Boton({ children, disabled = false, onPress }: {
+  children: string; disabled?: boolean; onPress: () => void;
+}) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
+      style={[styles.boton, disabled && styles.botonDeshabilitado]}>
+      <Text style={styles.textoAccion}>{children}</Text>
+    </Pressable>
+  );
+}
+
 export function TarjetaRestaurante({ restaurante }: { restaurante: Restaurante }) {
   const imagen = imagenRestaurante(restaurante);
   const precios = restaurante.platos.flatMap((plato) => plato.precio === null ? [] : [plato.precio]);
@@ -94,9 +105,20 @@ export const estilos = StyleSheet.create({
   texto: { color: colores.texto, fontSize: tipo.cuerpo, lineHeight: 22 },
   nota: { color: colores.texto, fontSize: tipo.detalle, lineHeight: 19 },
   bloque: { gap: espacio.md },
+  etiqueta: { color: colores.tinta, fontSize: tipo.cuerpo, fontWeight: "600" },
+  entrada: {
+    minHeight: 48, paddingHorizontal: espacio.md, paddingVertical: espacio.sm,
+    backgroundColor: colores.superficie, color: colores.tinta, borderColor: colores.borde,
+    borderWidth: 1, borderRadius: radio.lg, fontSize: tipo.cuerpo,
+  },
 });
 
 const styles = StyleSheet.create({
+  boton: {
+    minHeight: 48, borderRadius: radio.circular, backgroundColor: colores.verde,
+    alignItems: "center", justifyContent: "center", paddingHorizontal: espacio.lg,
+  },
+  botonDeshabilitado: { opacity: 0.52 },
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   pagina: { flexGrow: 1, gap: espacio.xl, paddingHorizontal: espacio.xl, paddingTop: espacio.lg, paddingBottom: espacio.xxl },
   encabezado: { gap: espacio.xs },
