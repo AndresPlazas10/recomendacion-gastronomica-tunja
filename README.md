@@ -12,7 +12,7 @@ FastAPI (Python) ──▶ Motor de recomendación (módulo Python)
 PostgreSQL / Supabase (RLS, PostGIS, pgvector)
 ```
 
-- **Móvil:** `apps/mobile` (Expo SDK 57, Android 7+ / iOS 16.4+).
+- **Móvil:** `apps/mobile` (Expo SDK 58).
 - **API:** `services/api` (FastAPI + Python 3.12).
 - **ML:** `ml` (recomendador y experimentos).
 - **Datos:** `supabase` (migraciones, RLS, seed).
@@ -67,8 +67,8 @@ supabase test db            # ejecuta las pruebas SQL, incluidas las políticas 
 
 ## Estado
 
-- Sprint 0 completado (documentación y base técnica).
-- **Sprint 1 en curso:** infraestructura + registro de usuario (HU-027, HU-001).
+- Sprint 0: base técnica y documentación realizadas; la bitácora mantiene pendiente reconciliar el cierre final.
+- **Sprint 1 en revisión:** catálogo como visitante con búsqueda, filtros y menú, y registro con confirmación de correo. Los recorridos se verificaron en Android. La cercanía por ubicación y la validación en iOS quedan pendientes.
 - MVP: 186 SP en 6 sprints; el motor Python + pgvector llega en el Incremento 2.
 
 ## Convenciones
