@@ -69,12 +69,16 @@ export function TarjetaRestaurante({ restaurante }: { restaurante: Restaurante }
   );
 }
 
-export function EstadoCatalogo({ cargando, reintentar }: { cargando: boolean; reintentar: () => void }) {
+export function EstadoCatalogo({
+  cargando, reintentar, mensaje,
+}: {
+  cargando: boolean; reintentar: () => void; mensaje?: string;
+}) {
   return (
     <View style={styles.estado}>
       {cargando ? <ActivityIndicator color={colores.verde} /> : null}
       <Text accessibilityLiveRegion="polite" style={estilos.texto}>
-        {cargando ? "Cargando catálogo…" : "No se pudo consultar el catálogo."}
+        {mensaje ?? (cargando ? "Cargando catálogo…" : "No se pudo consultar el catálogo.")}
       </Text>
       {cargando ? null : (
         <Pressable accessibilityRole="button" onPress={reintentar} style={styles.reintentar}>

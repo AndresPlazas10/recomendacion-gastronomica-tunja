@@ -12,6 +12,7 @@ npx expo start
 
 - `a` abre Android, `i` abre iOS.
 - El catálogo se puede explorar como visitante mediante la API configurada en `EXPO_PUBLIC_API_URL`. Perfil da acceso al registro, cuya pantalla verifica `GET /health` de la API.
+- En **Para ti**, un visitante puede escribir un plato, elegir un tipo de comida y fijar un tope por plato. Las sugerencias muestran qué platos y criterios coincidieron.
 
 ## Calidad
 

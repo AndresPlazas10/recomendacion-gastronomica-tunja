@@ -1,0 +1,125 @@
+{
+  "version": "catalogo-sintetico-v1",
+  "categorias": {
+    "italiana": "Italiana",
+    "saludable": "Saludable",
+    "tipica": "Comida típica"
+  },
+  "restaurantes": [
+    {
+      "id": "albahaca", "nombre": "Albahaca", "categoria": "italiana",
+      "platos": [{"nombre": "Pasta al pesto", "precio": 18000}]
+    },
+    {
+      "id": "bocado-de-maiz", "nombre": "Bocado de Maíz", "categoria": "tipica",
+      "platos": [
+        {"nombre": "Arepa rellena", "precio": 8000},
+        {"nombre": "Tamal pequeño", "precio": 4000, "disponible": false}
+      ]
+    },
+    {
+      "id": "cafe-del-roble", "nombre": "Café del Roble", "categoria": "saludable",
+      "platos": [
+        {"nombre": "Café filtrado", "precio": 6000},
+        {"nombre": "Bowl de quinua con pollo", "precio": 24000}
+      ]
+    },
+    {
+      "id": "cerro-verde", "nombre": "Cerro Verde", "categoria": "saludable",
+      "platos": [{"nombre": "Sopa de lentejas con verduras", "precio": 12000}]
+    },
+    {
+      "id": "cosecha-clara", "nombre": "Cosecha Clara", "categoria": "saludable",
+      "platos": [{"nombre": "Bowl vegetal con arroz", "precio": 10000}]
+    },
+    {
+      "id": "fogon-de-barro", "nombre": "Fogón de Barro", "categoria": "tipica",
+      "platos": [{"nombre": "Cuchuco con espinazo", "precio": 13000}]
+    },
+    {
+      "id": "la-huerta", "nombre": "La Huerta", "categoria": "saludable",
+      "platos": [
+        {"nombre": "Ensalada de temporada", "precio": 11000},
+        {"nombre": "Caldo vegetal", "precio": 4000, "disponible": false}
+      ]
+    },
+    {
+      "id": "mirador-verde", "nombre": "Mirador Verde", "categoria": "saludable",
+      "platos": [
+        {"nombre": "Sopa de ahuyama", "precio": 23000},
+        {"nombre": "Bowl de oferta", "precio": 7000, "disponible": false}
+      ]
+    },
+    {
+      "id": "nube-de-harina", "nombre": "Nube de Harina", "categoria": "italiana",
+      "platos": [{"nombre": "Pizza al horno", "precio": 20000}]
+    },
+    {
+      "id": "umbral", "nombre": "Umbral", "categoria": "saludable",
+      "platos": [{"nombre": "Plato del día", "precio": null}]
+    },
+    {
+      "id": "yema-del-huerto", "nombre": "Yema del Huerto", "categoria": "saludable",
+      "platos": [{"nombre": "Bowl vegetal de garbanzos", "precio": 10000}]
+    },
+    {
+      "id": "zafiro", "nombre": "Zafiro", "categoria": "italiana",
+      "platos": [
+        {"nombre": "Focaccia", "precio": 16000},
+        {"nombre": "Pizza al horno", "precio": 24000}
+      ]
+    },
+    {
+      "id": "apertura-futura", "nombre": "Apertura futura", "categoria": "tipica",
+      "estado": "pendiente", "platos": [{"nombre": "Arepa con queso", "precio": 3000}]
+    },
+    {
+      "id": "cocina-suspendida", "nombre": "Cocina suspendida", "categoria": "italiana",
+      "estado": "suspendido", "platos": [{"nombre": "Pizza al horno", "precio": 5000}]
+    }
+  ],
+  "casos": [
+    {
+      "id": "bowl-vegetal",
+      "descripcion": "Busca un bowl vegetal de categoría Saludable y dispone de $20.000 COP.",
+      "preferencias": {"categoria": "saludable", "presupuesto": 20000},
+      "relevantes": ["cosecha-clara", "yema-del-huerto"]
+    },
+    {
+      "id": "pizza-en-el-tope",
+      "descripcion": "Busca pizza al horno en la categoría Italiana y dispone de $20.000 COP.",
+      "preferencias": {"categoria": "italiana", "presupuesto": 20000},
+      "relevantes": ["nube-de-harina"]
+    },
+    {
+      "id": "sopa-sin-tope",
+      "descripcion": "Busca sopa de verduras en la categoría Saludable, sin tope de precio.",
+      "preferencias": {"categoria": "saludable"},
+      "relevantes": ["cerro-verde", "mirador-verde"]
+    },
+    {
+      "id": "plato-hasta-10000",
+      "descripcion": "Busca comida sólida por hasta $10.000 COP, sin elegir categoría.",
+      "preferencias": {"presupuesto": 10000},
+      "relevantes": ["bocado-de-maiz", "cosecha-clara", "yema-del-huerto"]
+    },
+    {
+      "id": "empate-en-10000",
+      "descripcion": "Acepta cualquier opción de la categoría Saludable con precio publicado de hasta $10.000 COP.",
+      "preferencias": {"categoria": "saludable", "presupuesto": 10000},
+      "relevantes": ["cafe-del-roble", "cosecha-clara", "yema-del-huerto"]
+    },
+    {
+      "id": "italiana-sin-opciones",
+      "descripcion": "Busca comida Italiana por hasta $10.000 COP con establecimientos activos.",
+      "preferencias": {"categoria": "italiana", "presupuesto": 10000},
+      "relevantes": []
+    },
+    {
+      "id": "tipica-sin-opciones",
+      "descripcion": "Busca comida típica por hasta $5.000 COP con platos disponibles.",
+      "preferencias": {"categoria": "tipica", "presupuesto": 5000},
+      "relevantes": []
+    }
+  ]
+}
