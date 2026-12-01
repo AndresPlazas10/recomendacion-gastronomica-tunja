@@ -100,6 +100,12 @@ def restaurantes(
     categoria: Annotated[str, Query(max_length=80, pattern=r"^[a-z0-9-]*$")] = "",
     presupuesto: Annotated[int | None, Query(ge=0, le=99_999_999)] = None,
 ) -> list[Restaurante]:
+    return listar_restaurantes(q, categoria, presupuesto)
+
+
+def listar_restaurantes(
+    q: str = "", categoria: str = "", presupuesto: int | None = None
+) -> list[Restaurante]:
     terminos = normalizar(q).split()
     modelo = TypeAdapter(list[Restaurante])
     parametros = parametros_restaurantes(categoria, presupuesto)

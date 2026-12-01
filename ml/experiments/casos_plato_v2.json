@@ -1,0 +1,35 @@
+{
+  "regresion": {
+    "bowl-vegetal": "bowl vegetal",
+    "pizza-en-el-tope": "pizza al horno",
+    "sopa-sin-tope": "sopa",
+    "italiana-sin-opciones": "pizza",
+    "tipica-sin-opciones": "arepa"
+  },
+  "reservados": [
+    {
+      "id": "sopa-con-tope",
+      "descripcion": "Sopa con verduras en Saludable con un tope de $13.000 COP.",
+      "preferencias": {"categoria": "saludable", "presupuesto": 13000, "plato": "sopa verduras"},
+      "relevantes": ["cerro-verde"]
+    },
+    {
+      "id": "dos-pizzas-en-presupuesto",
+      "descripcion": "Pizza al horno en Italiana con un tope de $24.000 COP.",
+      "preferencias": {"categoria": "italiana", "presupuesto": 24000, "plato": "pizza"},
+      "relevantes": ["nube-de-harina", "zafiro"]
+    },
+    {
+      "id": "garbanzos-en-el-tope",
+      "descripcion": "Bowl de garbanzos en Saludable con exactamente $10.000 COP.",
+      "preferencias": {"categoria": "saludable", "presupuesto": 10000, "plato": "bowl garbanzos"},
+      "relevantes": ["yema-del-huerto"]
+    },
+    {
+      "id": "caldo-agotado",
+      "descripcion": "Caldo vegetal en Saludable con $4.000 COP. La opción de ese precio está agotada.",
+      "preferencias": {"categoria": "saludable", "presupuesto": 4000, "plato": "caldo vegetal"},
+      "relevantes": []
+    }
+  ]
+}

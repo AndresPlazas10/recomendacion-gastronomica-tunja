@@ -3,9 +3,8 @@ name: API
 on:
   push:
     branches: [main]
-    paths: ["services/api/**", "supabase/**", ".github/workflows/api.yml"]
+    paths: ["services/api/**", "supabase/**", "ml/experiments/**", ".github/workflows/api.yml"]
   pull_request:
-    paths: ["services/api/**", "supabase/**", ".github/workflows/api.yml"]
 
 jobs:
   quality:
@@ -27,5 +26,9 @@ jobs:
         run: uv run ruff format --check .
       - name: Pruebas
         run: uv run pytest -q
+      - name: Evaluación offline del recomendador
+        env:
+          PYTHONPATH: ${{ github.workspace }}/services/api:${{ github.workspace }}
+        run: uv run --locked python -m unittest ml.experiments.test_evaluar_recomendador
       - name: Build de imagen
         run: docker build -t api:ci .

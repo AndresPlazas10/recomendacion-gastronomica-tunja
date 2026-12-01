@@ -4,13 +4,12 @@ import { useCallback, useRef } from "react";
 import type { ComponentRef } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { esEjemplo, moneda } from "@/catalogo/catalogo";
+import { esEjemplo } from "@/catalogo/catalogo";
 import type { Categoria, Restaurante } from "@/catalogo/catalogo";
 import { rutaRestaurantes, useConsultaCatalogo } from "@/catalogo/consulta";
 import { Encabezado, EstadoCatalogo, Pagina, TarjetaRestaurante, estilos } from "@/ui/catalogo";
+import { OpcionFiltro, OpcionesFiltro, OpcionesPresupuesto, topesPorPlato } from "@/ui/filtros";
 import { colores, espacio, radio, tipo } from "@/ui/tema";
-
-const topes = [10000, 20000, 30000];
 
 export default function Explorar() {
   const router = useRouter();
@@ -20,7 +19,7 @@ export default function Explorar() {
   const entrada = useRef<ComponentRef<typeof TextInput>>(null);
   const consulta = q ?? "";
   const filtro = categoria ?? "";
-  const tope = topes.find((valor) => String(valor) === presupuesto);
+  const tope = topesPorPlato.find((valor) => String(valor) === presupuesto);
   const { estado, reintentar } = useConsultaCatalogo<Restaurante[]>(
     rutaRestaurantes(consulta, filtro, tope), 250,
   );
@@ -56,34 +55,16 @@ export default function Explorar() {
         </View>
 
         {categorias.length > 0 ? (
-          <View style={styles.filtros}>
+          <OpcionesFiltro>
             {[{ slug: "", nombre: "Todas" }, ...categorias].map((item) => (
-              <Pressable key={item.slug} accessibilityRole="button" accessibilityState={{ selected: filtro === item.slug }}
-                onPress={() => router.setParams({ categoria: item.slug })}
-                style={[styles.filtro, filtro === item.slug && styles.seleccionado]}>
-                <Text style={[styles.nombreFiltro, filtro === item.slug && styles.textoSeleccionado]}>{item.nombre}</Text>
-              </Pressable>
+              <OpcionFiltro key={item.slug} etiqueta={item.nombre} seleccionada={filtro === item.slug}
+                onPress={() => router.setParams({ categoria: item.slug })} />
             ))}
-          </View>
+          </OpcionesFiltro>
         ) : null}
 
-        <View style={styles.grupoPresupuesto}>
-          <Text accessibilityRole="header" style={styles.tituloFiltro}>Presupuesto por plato</Text>
-          <View style={styles.filtros}>
-            {[undefined, ...topes].map((valor) => {
-              const etiqueta = valor === undefined ? "Sin tope" : `Hasta ${moneda.format(valor)}`;
-              const seleccionado = tope === valor;
-              return (
-                <Pressable key={valor ?? "sin-tope"} accessibilityRole="button"
-                  accessibilityLabel={etiqueta} accessibilityState={{ selected: seleccionado }}
-                  onPress={() => router.setParams({ presupuesto: valor === undefined ? "" : String(valor) })}
-                  style={[styles.filtro, seleccionado && styles.seleccionado]}>
-                  <Text style={[styles.nombreFiltro, seleccionado && styles.textoSeleccionado]}>{etiqueta}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
+        <OpcionesPresupuesto tope={tope}
+          onChange={(valor) => router.setParams({ presupuesto: valor === undefined ? "" : String(valor) })} />
       </View>
 
       {estado.tipo !== "listo" ? (
@@ -125,16 +106,6 @@ const styles = StyleSheet.create({
   },
   entrada: { flex: 1, color: colores.tinta, fontSize: tipo.cuerpo, minHeight: 48, paddingVertical: espacio.sm },
   borrar: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  filtros: { flexDirection: "row", flexWrap: "wrap", gap: espacio.sm },
-  grupoPresupuesto: { gap: espacio.sm },
-  tituloFiltro: { color: colores.tinta, fontSize: tipo.cuerpo, fontWeight: "600" },
-  filtro: {
-    minHeight: 44, justifyContent: "center", paddingHorizontal: espacio.md, borderRadius: radio.circular,
-    backgroundColor: colores.superficie, borderColor: colores.borde, borderWidth: 1,
-  },
-  seleccionado: { borderColor: colores.verde, backgroundColor: colores.verde },
-  nombreFiltro: { color: colores.tinta, fontSize: tipo.detalle, fontWeight: "600" },
-  textoSeleccionado: { color: colores.blanco },
   vacio: { gap: espacio.sm, padding: espacio.lg, borderRadius: radio.lg, backgroundColor: colores.superficie },
   limpiar: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   textoLimpiar: { color: colores.verde, fontWeight: "700" },

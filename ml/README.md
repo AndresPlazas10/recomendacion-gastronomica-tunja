@@ -18,4 +18,4 @@ data/           datasets (no versionados; ver plan de datos IA)
 
 ## Estado
 
-Esqueleto. La primera versión funcional del recomendador (baseline por reglas) se implementa en FastAPI durante el MVP; el paquete Python se desarrolla en el Incremento 2.
+La primera versión por reglas funciona en FastAPI. El [experimento offline v1](experiments/README.md) reutiliza su ordenamiento y lo compara con una referencia alfabética sobre el mismo catálogo sintético.
