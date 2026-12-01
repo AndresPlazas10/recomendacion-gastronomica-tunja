@@ -1,14 +1,18 @@
-import { useState } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Keyboard, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { esEjemplo, moneda } from "@/catalogo/catalogo";
 import type { Categoria, Restaurante } from "@/catalogo/catalogo";
 import { useConsultaCatalogo } from "@/catalogo/consulta";
-import { Encabezado, EstadoCatalogo, Pagina, TarjetaRestaurante, estilos } from "@/ui/catalogo";
+import {
+  guardarPreferencias, leerPreferencias, preferenciasVacias, tienePreferencias,
+} from "@/lib/preferencias";
+import type { Preferencias } from "@/lib/preferencias";
+import { useSesion } from "@/lib/sesion";
+import { Boton, Encabezado, EstadoCatalogo, Pagina, TarjetaRestaurante, estilos } from "@/ui/catalogo";
 import { OpcionFiltro, OpcionesFiltro, OpcionesPresupuesto } from "@/ui/filtros";
-import { colores, espacio, radio, tipo } from "@/ui/tema";
+import { colores, espacio, radio } from "@/ui/tema";
 
-type Preferencias = { categoria: string; presupuesto?: number; plato?: string };
 type Recomendacion = {
   restaurante: Restaurante;
   categoria_elegida: string | null;
@@ -17,15 +21,74 @@ type Recomendacion = {
 };
 
 export default function ParaTi() {
-  const [categoria, setCategoria] = useState("");
-  const [presupuesto, setPresupuesto] = useState<number>();
-  const [plato, setPlato] = useState("");
+  const sesion = useSesion();
+
+  if (sesion === undefined) {
+    return <EstadoPreferencias mensaje="Cargando sesión…" />;
+  }
+  if (!sesion) return <Recomendador iniciales={preferenciasVacias} />;
+  return <PreferenciasDeCuenta key={sesion.user.id} usuarioId={sesion.user.id} />;
+}
+
+function EstadoPreferencias({ mensaje, reintentar }: { mensaje: string; reintentar?: () => void }) {
+  return (
+    <Pagina>
+      <Encabezado titulo="Para ti" descripcion="Encuentra restaurantes según lo que quieres comer y cuánto quieres gastar." />
+      <EstadoCatalogo cargando={!reintentar} mensaje={mensaje} reintentar={reintentar ?? (() => {})} />
+    </Pagina>
+  );
+}
+
+function PreferenciasDeCuenta({ usuarioId }: { usuarioId: string }) {
+  const [intento, setIntento] = useState(0);
+  const [iniciales, setIniciales] = useState<Preferencias | null>();
+
+  useEffect(() => {
+    const control = new AbortController();
+    const vencimiento = setTimeout(() => control.abort(), 8000);
+    let activa = true;
+    void leerPreferencias(usuarioId, control.signal)
+      .then((preferencias) => { if (activa) setIniciales(preferencias); })
+      .catch(() => { if (activa) setIniciales(null); })
+      .finally(() => clearTimeout(vencimiento));
+    return () => {
+      activa = false;
+      clearTimeout(vencimiento);
+      control.abort();
+    };
+  }, [usuarioId, intento]);
+
+  if (iniciales === undefined) return <EstadoPreferencias mensaje="Cargando tus preferencias…" />;
+  if (iniciales === null) {
+    const reintentar = () => {
+      setIniciales(undefined);
+      setIntento((anterior) => anterior + 1);
+    };
+    return <Recomendador iniciales={preferenciasVacias} reintentarPreferencias={reintentar} />;
+  }
+  return <Recomendador iniciales={iniciales} usuarioId={usuarioId} />;
+}
+
+function Recomendador({ iniciales, usuarioId, reintentarPreferencias }: {
+  iniciales: Preferencias;
+  usuarioId?: string;
+  reintentarPreferencias?: () => void;
+}) {
+  const [categoria, setCategoria] = useState(iniciales.categoria);
+  const [presupuesto, setPresupuesto] = useState(iniciales.presupuesto);
+  const [plato, setPlato] = useState(iniciales.plato);
+  const [guardadas, setGuardadas] = useState(iniciales);
+  const [guardando, setGuardando] = useState(false);
+  const [aviso, setAviso] = useState("");
   const [solicitud, setSolicitud] = useState<Preferencias | null>(null);
   const categorias = useConsultaCatalogo<Categoria[]>("/v1/categorias");
   const { estado, reintentar } = useConsultaCatalogo<Recomendacion[]>(
     solicitud ? "/v1/recomendaciones" : null, 0, solicitud ? JSON.stringify(solicitud) : undefined,
   );
-  const puedeBuscar = Boolean(categoria || plato.trim()) || presupuesto !== undefined;
+  const preferencias = { categoria, presupuesto, plato: plato.trim() };
+  const puedeBuscar = tienePreferencias(preferencias);
+  const hayCambios = preferencias.categoria !== guardadas.categoria
+    || preferencias.presupuesto !== guardadas.presupuesto || preferencias.plato !== guardadas.plato;
   const solicitando = estado.tipo === "cargando";
   const mostrarAlternativas = Boolean(solicitud?.plato)
     && estado.tipo === "listo" && estado.datos.length > 0
@@ -34,26 +97,51 @@ export default function ParaTi() {
   const buscar = () => {
     if (!puedeBuscar || solicitando) return;
     Keyboard.dismiss();
-    setSolicitud({ categoria, presupuesto, plato: plato.trim() });
+    setSolicitud(preferencias);
     reintentar();
+  };
+
+  const guardar = async () => {
+    if (!usuarioId || !hayCambios || guardando) return;
+    Keyboard.dismiss();
+    setGuardando(true);
+    setAviso("");
+    try {
+      await guardarPreferencias(usuarioId, preferencias);
+      setGuardadas(preferencias);
+      setAviso(puedeBuscar ? "Preferencias guardadas." : "Preferencias borradas.");
+    } catch {
+      setAviso("No se pudieron guardar tus preferencias. Inténtalo de nuevo.");
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const cambiarFiltro = () => {
+    setAviso("");
+    setSolicitud(null);
   };
 
   return (
     <Pagina>
       <Encabezado titulo="Para ti" descripcion="Encuentra restaurantes según lo que quieres comer y cuánto quieres gastar." />
+      {reintentarPreferencias ? (
+        <EstadoCatalogo cargando={false} reintentar={reintentarPreferencias}
+          mensaje="No se pudieron cargar tus preferencias guardadas." />
+      ) : null}
       <View style={estilos.bloque}>
         <View style={styles.campoPlato}>
-          <Text style={styles.tituloFiltro}>¿Qué te gustaría comer?</Text>
+          <Text style={estilos.etiqueta}>¿Qué te gustaría comer?</Text>
           <TextInput accessibilityLabel="¿Qué te gustaría comer?" placeholder="Ejemplo: sopa"
             placeholderTextColor={colores.texto} value={plato} maxLength={80}
             returnKeyType="search" submitBehavior="submit" onSubmitEditing={buscar}
             onChangeText={(valor) => {
               setPlato(valor);
-              setSolicitud(null);
+              cambiarFiltro();
             }}
-            style={styles.entrada} />
+            style={estilos.entrada} />
         </View>
-        <Text accessibilityRole="header" style={styles.tituloFiltro}>Tipo de comida</Text>
+        <Text accessibilityRole="header" style={estilos.etiqueta}>Tipo de comida</Text>
         {categorias.estado.tipo === "listo" ? (
           <OpcionesFiltro>
             {[{ slug: "", nombre: "Cualquier categoría" }, ...categorias.estado.datos].map((opcion) => (
@@ -61,7 +149,7 @@ export default function ParaTi() {
                 onPress={() => {
                   if (opcion.slug === categoria) return;
                   setCategoria(opcion.slug);
-                  setSolicitud(null);
+                  cambiarFiltro();
                 }} />
             ))}
           </OpcionesFiltro>
@@ -72,14 +160,17 @@ export default function ParaTi() {
         <OpcionesPresupuesto tope={presupuesto} onChange={(valor) => {
           if (valor === presupuesto) return;
           setPresupuesto(valor);
-          setSolicitud(null);
+          cambiarFiltro();
         }} />
-        <Pressable accessibilityRole="button" accessibilityState={{ disabled: !puedeBuscar || solicitando }}
-          disabled={!puedeBuscar || solicitando}
-          style={[styles.boton, (!puedeBuscar || solicitando) && styles.deshabilitado]}
-          onPress={buscar}>
-          <Text style={styles.textoBoton}>Ver recomendaciones</Text>
-        </Pressable>
+        <Boton disabled={!puedeBuscar || solicitando} onPress={buscar}>
+          Ver recomendaciones
+        </Boton>
+        {usuarioId ? (
+          <Boton disabled={!hayCambios || guardando} onPress={guardar}>
+            {guardando ? "Guardando…" : !puedeBuscar && hayCambios ? "Borrar preferencias" : "Guardar preferencias"}
+          </Boton>
+        ) : null}
+        {aviso ? <Text accessibilityLiveRegion="polite" style={estilos.texto}>{aviso}</Text> : null}
         {!puedeBuscar ? (
           <Text style={estilos.nota}>Escribe un plato, elige una categoría o indica un tope.</Text>
         ) : null}
@@ -130,19 +221,7 @@ export default function ParaTi() {
 }
 
 const styles = StyleSheet.create({
-  tituloFiltro: { color: colores.tinta, fontSize: tipo.cuerpo, fontWeight: "600" },
   campoPlato: { gap: espacio.sm },
-  entrada: {
-    minHeight: 48, paddingHorizontal: espacio.md, paddingVertical: espacio.sm,
-    backgroundColor: colores.superficie, color: colores.tinta, borderColor: colores.borde,
-    borderWidth: 1, borderRadius: radio.lg, fontSize: tipo.cuerpo,
-  },
-  boton: {
-    minHeight: 48, borderRadius: radio.circular, backgroundColor: colores.verde,
-    alignItems: "center", justifyContent: "center", paddingHorizontal: espacio.lg,
-  },
-  deshabilitado: { opacity: 0.52 },
-  textoBoton: { color: colores.blanco, fontSize: tipo.cuerpo, fontWeight: "700" },
   resultado: { gap: espacio.sm },
   motivos: { backgroundColor: colores.verdeClaro, borderRadius: radio.md, padding: espacio.md, gap: espacio.xs },
   tituloMotivo: { color: colores.tinta, fontWeight: "700" },
