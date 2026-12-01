@@ -26,7 +26,7 @@ jobs:
         run: npx tsc --noEmit
       - name: Lint
         run: npx eslint .
-      - name: Pruebas de registro
+      - name: Pruebas de móvil
         run: npm test
       - name: Expo Doctor
         run: npx expo-doctor
