@@ -1,21 +1,25 @@
 import json
 import logging
+import struct
 import unicodedata
-from typing import Annotated
+from datetime import date
+from typing import Annotated, Literal
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, Field, TypeAdapter, field_validator, model_validator
 
 from app.core.config import settings
+from app.geocodificacion import buscar_cruce
 
 router = APIRouter(prefix="/v1", tags=["catálogo"])
 logger = logging.getLogger(__name__)
 LOTE = 100
 SELECCION = (
-    "id,nombre,descripcion,direccion,{categoria}(nombre,slug),"
+    "id,nombre,descripcion,direccion,ubicacion,referencia_ruta,"
+    "menu_fuente_url,menu_consultado_en,{categoria}(nombre,slug),"
     "{platos}(id,nombre,descripcion,precio),horarios(id,dia_semana,abre,cierra,cerrado)"
 )
 
@@ -40,6 +44,19 @@ class Horario(BaseModel):
     cerrado: bool
 
 
+class Coordenadas(BaseModel):
+    latitud: float = Field(ge=-90, le=90)
+    longitud: float = Field(ge=-180, le=180)
+
+
+class ReferenciaRuta(BaseModel):
+    tipo: Literal["cruce", "complejo", "sector"]
+    nombre: str
+    punto: Coordenadas
+    fuente: str
+    direccion: str | None
+
+
 class Restaurante(BaseModel):
     id: UUID
     nombre: str
@@ -48,6 +65,43 @@ class Restaurante(BaseModel):
     categorias: Categoria | None
     platos: list[Plato]
     horarios: list[Horario]
+    menu_fuente_url: str | None = None
+    menu_consultado_en: date | None = None
+    ubicacion: Coordenadas | None = None
+
+    referencia_ruta: ReferenciaRuta | None = None
+
+    @model_validator(mode="after")
+    def elegir_referencia(self):
+        ref = self.referencia_ruta
+        if ref and ref.direccion != self.direccion:
+            self.referencia_ruta = None
+        if self.ubicacion:
+            # El piloto antiguo guardó el centro comercial como ubicación de Aminta.
+            if ref and ref.fuente == "node/5256279622" and ref.punto == self.ubicacion:
+                self.ubicacion = None
+            else:
+                self.referencia_ruta = None
+                return self
+        if not self.referencia_ruta and (dato := buscar_cruce(self.direccion)):
+            self.referencia_ruta = ReferenciaRuta.model_validate(dato)
+        return self
+
+    @field_validator("ubicacion", mode="before")
+    @classmethod
+    def leer_ubicacion(cls, valor: object) -> object:
+        if not isinstance(valor, str):
+            return valor
+
+        # PostgREST entrega geography(Point, 4326) en EWKB hexadecimal.
+        datos = bytes.fromhex(valor)
+        if len(datos) != 25 or datos[0] not in (0, 1):
+            raise ValueError("Ubicación del restaurante inválida")
+        orden = "<" if datos[0] == 1 else ">"
+        tipo, srid, longitud, latitud = struct.unpack_from(f"{orden}IIdd", datos, offset=1)
+        if tipo != 0x20000001 or srid != 4326:
+            raise ValueError("Ubicación del restaurante inválida")
+        return {"latitud": latitud, "longitud": longitud}
 
 
 def consultar[T](tabla: str, parametros: dict[str, str], modelo: TypeAdapter[list[T]]) -> list[T]:
