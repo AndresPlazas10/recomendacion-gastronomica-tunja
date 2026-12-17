@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.api.v1.catalogo import router as catalogo_router
 from app.api.v1.events import router as events_router
@@ -13,6 +14,7 @@ app = FastAPI(
     description="Frontera de servicio entre la app móvil y los datos/recomendador.",
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=2048, compresslevel=2)
 app.include_router(health_router)
 app.include_router(catalogo_router)
 app.include_router(events_router)
