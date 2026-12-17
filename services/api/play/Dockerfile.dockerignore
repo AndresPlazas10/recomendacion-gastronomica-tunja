@@ -1,0 +1,15 @@
+*
+!pyproject.toml
+!uv.lock
+!app/
+!app/**
+!scripts/
+scripts/*
+!scripts/graphhopper.yml
+!play/
+play/*
+!play/iniciar.sh
+!play/mapa/
+!play/mapa/colombia.tar.gz.*
+!play/mapa/SHA256SUMS
+**/__pycache__/

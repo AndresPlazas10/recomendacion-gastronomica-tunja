@@ -1,0 +1,30 @@
+graphhopper:
+  import.osm.ignored_highways: footway,steps,pedestrian
+  datareader.file: data/region.osm.pbf
+  graph.location: data/grafo-carro
+  graph.dataaccess.default_type: MMAP
+  graph.encoded_values: car_access, car_average_speed
+  profiles:
+    - name: car
+      turn_costs:
+        vehicle_types: [motorcar, motor_vehicle]
+      custom_model_files: [car.json]
+  profiles_ch:
+    - profile: car
+  prepare.min_network_size: 200
+server:
+  application_connectors:
+    - type: http
+      bind_host: 127.0.0.1
+      port: 8989
+  admin_connectors:
+    - type: http
+      bind_host: 127.0.0.1
+      port: 8990
+  request_log:
+    appenders: []
+logging:
+  level: WARN
+  loggers:
+    com.graphhopper.reader: INFO
+    com.graphhopper.routing.ch: INFO
